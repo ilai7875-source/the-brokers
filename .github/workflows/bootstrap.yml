@@ -1,0 +1,24 @@
+# חד-פעמי: מחלץ את קוד האתר מקובץ ה-zip שהועלה למאגר, ושומר את הקבצים במאגר.
+name: Unpack site source
+
+on:
+  push:
+    paths: ["the-brokers-source-for-github.zip"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack (without workflow files)
+        run: |
+          unzip -o the-brokers-source-for-github.zip -x '.github/*' -d .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack site source from zip" || echo "Nothing new to commit"
+          git push
