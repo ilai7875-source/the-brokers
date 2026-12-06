@@ -1,0 +1,118 @@
+@import "@fontsource/ibm-plex-sans-hebrew/hebrew-400.css";
+@import "@fontsource/ibm-plex-sans-hebrew/hebrew-500.css";
+@import "@fontsource/ibm-plex-sans-hebrew/hebrew-600.css";
+@import "@fontsource/ibm-plex-sans-hebrew/latin-400.css";
+@import "@fontsource/ibm-plex-sans-hebrew/latin-500.css";
+@import "@fontsource/ibm-plex-sans-hebrew/latin-600.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Hebrew", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+
+  --color-ink: #0b0b0c;
+  --color-surface: #17171a;
+  --color-surface-2: #222226;
+  --color-gold: #b8975a;
+  --color-gold-dark: #7d6234;
+  --color-paper: #f6f5f2;
+  --color-line: #e3e0d9;
+  --color-line-dark: #34343a;
+  --color-muted: #5e5c58;
+  --color-muted-dark: #a9a69f;
+  --color-error: #a3261e;
+
+  --radius-sm: 2px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  /* Focus תמיד נראה, בניגודיות טובה על רקע בהיר וכהה */
+  :focus-visible {
+    outline: 2px solid var(--color-gold-dark);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-gold);
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1120px] px-5 md:px-8;
+  }
+  .section {
+    @apply py-16 md:py-28;
+  }
+  .eyebrow {
+    @apply text-sm font-medium tracking-wide text-gold-dark;
+  }
+  .on-dark .eyebrow {
+    @apply text-gold;
+  }
+  .rule-gold {
+    display: inline-block;
+    height: 2px;
+    width: 40px;
+    background: var(--color-gold);
+  }
+  .prose-x h2 {
+    @apply mt-12 mb-4 text-2xl font-semibold leading-snug md:text-[1.75rem];
+  }
+  .prose-x h3 {
+    @apply mt-8 mb-3 text-lg font-semibold;
+  }
+  .prose-x p {
+    @apply mb-4;
+  }
+  .prose-x ul {
+    @apply mb-4 list-disc ps-6;
+  }
+  .prose-x ol {
+    @apply mb-4 list-decimal ps-6;
+  }
+  .prose-x li {
+    @apply mb-2;
+  }
+  .prose-x a {
+    @apply underline decoration-gold underline-offset-4 hover:text-gold-dark;
+  }
+  .field-label {
+    @apply mb-1.5 block text-[0.95rem] font-medium;
+  }
+  .field-input {
+    @apply block w-full rounded-sm border border-line bg-white px-3.5 py-3 text-base text-ink transition-colors outline-none placeholder:text-muted/70 focus:border-ink;
+  }
+  .field-input[aria-invalid="true"] {
+    @apply border-error;
+  }
+  .field-hint {
+    @apply mt-1 text-sm text-muted;
+  }
+  .field-error {
+    @apply mt-1 text-sm font-medium text-error;
+  }
+}

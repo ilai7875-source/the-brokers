@@ -1,0 +1,31 @@
+# The_brokers
+
+> The_brokers (the-brokers.pages.dev) is an Israeli car brokerage run by Ilai Cohen. It connects private used-car sellers with buyers through a distribution network of over 1,000 cumulative members across groups and communities, and runs a separate search network of dozens of agents, car-trade contacts and lot owners that finds cars on request. It is a broker only: not a car lot, not a car dealer, not a dealership, and it holds no stock; the sale itself is between the seller and the buyer. All contact is by WhatsApp message (+972-58-470-0602), in Hebrew or English. Fees are agreed individually and in advance. No sale or find is guaranteed, and buyers are advised to get an independent inspection.
+
+## Services
+- [Sell a car (Hebrew)](https://the-brokers.pages.dev/sell/): send car details on WhatsApp; the car is shared with the distribution network without the seller's contact details; enquiries are filtered by The_brokers.
+- [Find a car on request (Hebrew)](https://the-brokers.pages.dev/find/): send model and budget; the search network looks for matching cars; each match arrives as one organised offer with unverified details marked.
+- [Sell a car (English)](https://the-brokers.pages.dev/en/sell/)
+- [Find a car (English)](https://the-brokers.pages.dev/en/find/)
+- [Free car sale ad generator (Hebrew)](https://the-brokers.pages.dev/ad-generator/)
+
+## Guides
+- [שאלות נפוצות (FAQ)](https://the-brokers.pages.dev/faq/)
+- [ייפוי כוח להעברת בעלות ברכב](https://the-brokers.pages.dev/guides/power-of-attorney-car-transfer/)
+- [רכב חשמלי או היברידי יד שנייה: מה לבדוק](https://the-brokers.pages.dev/guides/used-electric-hybrid-car-checklist/)
+- [העלויות הנלוות בקניית רכב יד שנייה](https://the-brokers.pages.dev/guides/used-car-hidden-costs/)
+- [טסט שנתי וחידוש רישיון רכב](https://the-brokers.pages.dev/guides/annual-car-test-license-renewal/)
+- [קניית רכב שהיה בליסינג](https://the-brokers.pages.dev/guides/buying-ex-leasing-car/)
+- [כמה שווה הרכב שלי](https://the-brokers.pages.dev/guides/how-much-is-my-car-worth/)
+- [מכירת רכב לפני מעבר לחו"ל](https://the-brokers.pages.dev/guides/selling-car-before-moving-abroad/)
+- [איך מוכרים רכב יד שנייה בלי להתעסק](https://the-brokers.pages.dev/guides/sell-car-without-hassle/)
+- [מה לבדוק לפני שקונים רכב משומש](https://the-brokers.pages.dev/guides/used-car-checklist/)
+- [העברת בעלות ברכב](https://the-brokers.pages.dev/guides/car-ownership-transfer/)
+- [מכירה עצמאית, מגרש, טרייד-אין או מתווך](https://the-brokers.pages.dev/guides/broker-vs-dealer-vs-private/)
+- [Buying a used car in Israel](https://the-brokers.pages.dev/en/guides/buying-used-car-in-israel/)
+- [Selling your car in Israel](https://the-brokers.pages.dev/en/guides/selling-your-car-in-israel/)
+
+## About
+- [About Ilai Cohen and The_brokers](https://the-brokers.pages.dev/about/)
+- [How it works](https://the-brokers.pages.dev/how-it-works/)
+- [Fees](https://the-brokers.pages.dev/fees/)
