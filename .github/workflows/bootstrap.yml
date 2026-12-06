@@ -1,13 +1,14 @@
-# חד-פעמי: מחלץ את קוד האתר מקובץ ה-zip שהועלה למאגר, ושומר את הקבצים במאגר.
+# מחלץ את קוד האתר מקובצי ה-zip שהועלו למאגר, שומר את הקבצים, ומפעיל העלאה לאוויר.
 name: Unpack site source
 
 on:
   push:
-    paths: ["the-brokers-source-for-github.zip"]
+    paths: ["*.zip"]
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   unpack:
@@ -16,9 +17,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack (without workflow files)
         run: |
-          unzip -o the-brokers-source-for-github.zip -x '.github/*' -d .
+          # כל קובצי ה-zip בתיקייה הראשית, לפי סדר השמות: קודם הקוד המלא, ואחריו העדכונים (update-...)
+          for z in $(ls *.zip | sort); do echo "unzip $z"; unzip -o "$z" -x '.github/*' -d .; done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "Unpack site source from zip" || echo "Nothing new to commit"
           git push
+      - name: Start deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
