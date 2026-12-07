@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LinkButton, SectionHeading, Accordion, JsonLd } from "@/components/ui";
 import { VideoSlot } from "@/components/VideoSlot";
 import { NotADealer } from "@/components/NotADealer";
+import { HeroVideo } from "@/components/HeroVideo";
 import { pageMeta, faqLd } from "@/lib/seo";
 import { homeFaq } from "@/content/faq";
 import { site } from "@/site.config";
@@ -32,22 +33,15 @@ const paths = [
 export default function Home() {
   return (
     <>
-      <section className="on-dark overflow-hidden bg-ink text-paper">
-        <div className="container-x pt-20 pb-24 md:pt-32 md:pb-36">
-          <h1>
-            <span className="sr-only">מוכר וקונה, ואנחנו הקו שמחבר ביניהם. תיווך רכב פרטי.</span>
-            {/* הקו הזהוב בין המילים הוא הקו התחתון מהלוגו THE_BROKERS: המתווך שמחבר בין הצדדים */}
-            <span aria-hidden="true" className="flex items-center gap-[0.18em] font-semibold leading-none tracking-[-0.03em] text-[clamp(3.25rem,13vw,8.5rem)]">
-              <span>מוכר</span>
-              <span className="bridge-bar mt-[0.12em] min-w-[0.8em] flex-1" />
-              <span>קונה</span>
-            </span>
+      <section className="on-dark relative overflow-hidden bg-ink text-paper">
+        <HeroVideo />
+        <div className="container-x relative pt-20 pb-24 md:pt-32 md:pb-36">
+          <h1 className="max-w-3xl text-[2.3rem] leading-[1.12] font-semibold md:text-[4rem]">
+            מוכרים רכב או מחפשים רכב? אנחנו מחברים בין הצדדים.
           </h1>
-          <p className="mt-10 max-w-2xl text-[1.35rem] leading-snug font-medium md:text-[1.75rem]">
-            אנחנו הקו שביניהם. מחברים מוכרי רכב פרטיים לקונים, ומאתרים רכב לפי דרישה.
-          </p>
-          <p className="mt-4 max-w-2xl text-lg text-muted-dark">לא מגרש, לא סוחרים ולא סוכנות. מתווכים בלבד.</p>
-          <div className="mt-12 grid max-w-2xl gap-3 sm:grid-cols-2">
+          <span className="rule-gold mt-8" aria-hidden="true" />
+          <p className="mt-8 max-w-xl text-xl text-muted-dark">לא מגרש, לא סוחרים ולא סוכנות. מתווכים בלבד.</p>
+          <div className="mt-12 grid max-w-xl gap-3 sm:grid-cols-2">
             <LinkButton href="/sell/" variant="gold" className="min-h-[60px] text-lg">אני רוצה למכור רכב</LinkButton>
             <LinkButton href="/find/" variant="outline-light" className="min-h-[60px] text-lg">אני מחפש רכב</LinkButton>
           </div>
