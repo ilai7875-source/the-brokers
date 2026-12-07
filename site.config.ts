@@ -17,7 +17,7 @@ export const site = {
   networkClaimEn: "over 1,000 cumulative members across groups and communities",
   /** סרטון הסבר: כשיש קובץ, שמים אותו ב-public/video ומעדכנים כאן. ריק = מוצגים שלבים במקום סרטון. */
   /** סרטון רקע לדף הבית (MP4 קצר בלי קול, שיש לנו זכות להשתמש בו). ריק = בלי סרטון. למשל "/video/hero.mp4" */
-  heroVideo: "",
+  heroVideo: "/video/hero.mp4",
   video: {
     src: "",
     poster: "",
