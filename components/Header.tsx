@@ -10,12 +10,23 @@ import type { Lang } from "@/lib/whatsapp";
 export function Header({ lang = "he" }: { lang?: Lang }) {
   const n = nav[lang];
   const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const btnRef = useRef<HTMLButtonElement>(null);
   const home = lang === "he" ? "/" : "/en/";
   const all = [...n.main, ...n.more];
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => { setOpen(false); setMore(false); }, [pathname]);
+  // סגירת התפריט "עוד" בלחיצה מחוץ לו או ב-Escape
+  useEffect(() => {
+    if (!more) return;
+    const onDown = (e: PointerEvent) => { if (!moreRef.current?.contains(e.target as Node)) setMore(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMore(false); };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [more]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -29,11 +40,11 @@ export function Header({ lang = "he" }: { lang?: Lang }) {
   }, [open]);
 
   const t = lang === "he"
-    ? { skip: "דילוג לתוכן", menu: "תפריט", close: "סגירת תפריט", home: "דף הבית של The_brokers", main: "ניווט ראשי" }
-    : { skip: "Skip to content", menu: "Menu", close: "Close menu", home: "The_brokers home", main: "Main navigation" };
+    ? { skip: "דילוג לתוכן", menu: "תפריט", close: "סגירת תפריט", home: "דף הבית של The_brokers", main: "ניווט ראשי", more: "עוד" }
+    : { skip: "Skip to content", menu: "Menu", close: "Close menu", home: "The_brokers home", main: "Main navigation", more: "More" };
 
   return (
-    <header className="on-dark sticky top-0 z-40 border-b border-line-dark bg-ink/95 text-paper backdrop-blur">
+    <header className="on-dark sticky top-0 z-40 border-b border-white/10 bg-ink text-paper">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 focus:bg-gold focus:px-4 focus:py-2 focus:text-ink">
         {t.skip}
       </a>
@@ -41,18 +52,41 @@ export function Header({ lang = "he" }: { lang?: Lang }) {
         <Link href={home} aria-label={t.home} className="py-2">
           <Logo dark />
         </Link>
-        <nav aria-label={t.main} className="hidden items-center gap-6 lg:flex">
-          {all.map((l) => (
+        <nav aria-label={t.main} className="hidden items-center gap-7 lg:flex">
+          {n.main.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={pathname === l.href ? "page" : undefined}
-              className="py-2 text-[0.95rem] text-muted-dark transition-colors hover:text-paper aria-[current=page]:text-paper aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-gold)]"
+              className="whitespace-nowrap py-2 text-[0.95rem] text-muted-dark transition-colors hover:text-paper aria-[current=page]:text-paper aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-gold)]"
             >
               {l.label}
             </Link>
           ))}
-          <Link href={n.switchTo.href} hrefLang={n.switchTo.lang} lang={n.switchTo.lang} className="py-2 text-[0.95rem] text-gold hover:underline">
+          {n.more.length > 0 && (
+            <div ref={moreRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={more}
+                aria-controls="more-menu"
+                onClick={() => setMore((v) => !v)}
+                className="flex items-center gap-1.5 whitespace-nowrap py-2 text-[0.95rem] text-muted-dark transition-colors hover:text-paper aria-expanded:text-paper"
+              >
+                {t.more}
+                <svg aria-hidden="true" viewBox="0 0 12 12" className={`h-3 w-3 transition-transform ${more ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
+              </button>
+              <ul id="more-menu" hidden={!more} className="absolute end-0 top-full mt-3 min-w-[220px] border border-white/10 bg-surface py-2 shadow-2xl">
+                {n.more.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} aria-current={pathname === l.href ? "page" : undefined} className="block whitespace-nowrap px-5 py-2.5 text-[0.95rem] text-muted-dark hover:bg-surface-2 hover:text-paper aria-[current=page]:text-gold">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <Link href={n.switchTo.href} hrefLang={n.switchTo.lang} lang={n.switchTo.lang} className="whitespace-nowrap py-2 text-[0.95rem] text-gold hover:underline">
             {n.switchTo.label}
           </Link>
         </nav>

@@ -257,7 +257,7 @@ export function FormShell({
           </button>
         )}
         {!isPreview && (
-          <button type="submit" disabled={!!busy} aria-busy={!!busy} className={btnClass("primary", busy ? "opacity-60" : "")}>
+          <button type="submit" disabled={!!busy} aria-busy={!!busy} className={btnClass("primary", `order-first w-full sm:order-none sm:w-auto sm:min-w-[180px] ${busy ? "opacity-60" : ""}`)}>
             {busy || (index === steps.length - 1 && submit ? t.finish : t.next)}
           </button>
         )}

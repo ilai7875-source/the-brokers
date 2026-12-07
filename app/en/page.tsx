@@ -24,19 +24,24 @@ const faq = [
 export default function Home() {
   return (
     <>
-      <section className="on-dark bg-ink text-paper">
-        <div className="container-x pt-16 pb-20 md:pt-28 md:pb-32">
-          <p className="eyebrow mb-5">Private car brokerage · Car search on request · Israel</p>
-          <h1 className="max-w-3xl text-[2.1rem] leading-[1.15] font-semibold md:text-[3.5rem]">
-            Selling or looking for a car in Israel? We connect both sides.
+      <section className="on-dark overflow-hidden bg-ink text-paper">
+        <div className="container-x pt-20 pb-24 md:pt-32 md:pb-36">
+          <h1>
+            <span className="sr-only">Seller and buyer, and we are the line that connects them. Private car brokerage in Israel.</span>
+            <span aria-hidden="true" className="flex items-center gap-[0.18em] font-semibold leading-none tracking-[-0.03em] text-[clamp(3rem,12vw,8rem)]">
+              <span>Seller</span>
+              <span className="bridge-bar mt-[0.12em] min-w-[0.8em] flex-1" />
+              <span>Buyer</span>
+            </span>
           </h1>
-          <span className="rule-gold mt-7" aria-hidden="true" />
-          <p className="mt-7 max-w-xl text-xl text-muted-dark">Less hassle. More ways to close a deal.</p>
+          <p className="mt-10 max-w-2xl text-[1.35rem] leading-snug font-medium md:text-[1.75rem]">
+            We are the line between them. We connect private car sellers with buyers in Israel, and find cars on request.
+          </p>
           <div className="mt-12 grid max-w-xl gap-3 sm:grid-cols-2">
             <LinkButton href="/en/sell/" variant="gold" className="min-h-[60px] text-lg">I want to sell a car</LinkButton>
             <LinkButton href="/en/find/" variant="outline-light" className="min-h-[60px] text-lg">I&apos;m looking for a car</LinkButton>
           </div>
-          <p className="mt-6 text-sm text-muted-dark">We are not a car lot. We are brokers.</p>
+          <p className="mt-6 text-muted-dark">Not a car lot, not dealers, not a dealership. Brokers only.</p>
         </div>
       </section>
 

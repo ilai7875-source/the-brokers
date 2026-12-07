@@ -32,19 +32,28 @@ const paths = [
 export default function Home() {
   return (
     <>
-      <section className="on-dark bg-ink text-paper">
-        <div className="container-x pt-16 pb-20 md:pt-28 md:pb-32">
-          <p className="eyebrow mb-5">תיווך רכב פרטי · איתור רכב לפי דרישה</p>
-          <h1 className="max-w-3xl text-[2.1rem] leading-[1.15] font-semibold md:text-[3.75rem]">
-            מוכרים רכב או מחפשים רכב? אנחנו מחברים בין הצדדים.
+      <section className="on-dark overflow-hidden bg-ink text-paper">
+        <div className="container-x pt-20 pb-24 md:pt-32 md:pb-36">
+          <h1>
+            <span className="sr-only">מוכר וקונה, ואנחנו הקו שמחבר ביניהם. תיווך רכב פרטי.</span>
+            {/* הקו הזהוב בין המילים הוא הקו התחתון מהלוגו THE_BROKERS: המתווך שמחבר בין הצדדים */}
+            <span aria-hidden="true" className="flex items-center gap-[0.18em] font-semibold leading-none tracking-[-0.03em] text-[clamp(3.25rem,13vw,8.5rem)]">
+              <span>מוכר</span>
+              <span className="bridge-bar mt-[0.12em] min-w-[0.8em] flex-1" />
+              <span>קונה</span>
+            </span>
           </h1>
-          <span className="rule-gold mt-7" aria-hidden="true" />
-          <p className="mt-7 max-w-xl text-xl text-muted-dark">פחות התעסקות. יותר אפשרויות להגיע לעסקה.</p>
-          <div className="mt-12 grid max-w-xl gap-3 sm:grid-cols-2">
+          <p className="mt-10 max-w-2xl text-[1.35rem] leading-snug font-medium md:text-[1.75rem]">
+            אנחנו הקו שביניהם. מחברים מוכרי רכב פרטיים לקונים, ומאתרים רכב לפי דרישה.
+          </p>
+          <p className="mt-4 max-w-2xl text-lg text-muted-dark">לא מגרש, לא סוחרים ולא סוכנות. מתווכים בלבד.</p>
+          <div className="mt-12 grid max-w-2xl gap-3 sm:grid-cols-2">
             <LinkButton href="/sell/" variant="gold" className="min-h-[60px] text-lg">אני רוצה למכור רכב</LinkButton>
             <LinkButton href="/find/" variant="outline-light" className="min-h-[60px] text-lg">אני מחפש רכב</LinkButton>
           </div>
-          <p className="mt-6 text-sm text-muted-dark">אנחנו לא מגרש רכבים. אנחנו מתווכים.</p>
+          <Link href="/cars/" className="mt-8 inline-flex min-h-[44px] items-center text-muted-dark underline decoration-gold/60 underline-offset-[6px] hover:text-paper">
+            לרכבים שזמינים עכשיו
+          </Link>
         </div>
       </section>
 
@@ -52,12 +61,11 @@ export default function Home() {
 
       <section className="section">
         <div className="container-x">
-          <SectionHeading eyebrow="שני מסלולים" title="בוחרים מסלול, ואנחנו לוקחים את זה משם" />
+          <SectionHeading title="בוחרים מסלול, ואנחנו לוקחים את זה משם" />
           <div className="grid gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-2">
             {paths.map((p) => (
-              <article key={p.href} className="flex flex-col bg-paper p-7 md:p-10">
-                <p className="eyebrow mb-2">{p.eyebrow}</p>
-                <h3 className="text-2xl font-semibold">{p.title}</h3>
+              <article key={p.href} className="flex flex-col bg-white p-8 md:p-12">
+                <h3 className="text-[1.75rem] font-semibold tracking-[-0.01em]">{p.title}</h3>
                 <ol className="mt-6 grid gap-3">
                   {p.steps.map((s, i) => (
                     <li key={s} className="flex gap-4">
@@ -68,7 +76,6 @@ export default function Home() {
                 </ol>
                 <Link href={p.href} className="mt-8 inline-flex min-h-[44px] items-center gap-2 self-start font-medium underline decoration-gold underline-offset-[6px] hover:text-gold-dark">
                   לפרטים ולהתחלה
-                  <span aria-hidden="true">←</span>
                 </Link>
               </article>
             ))}
@@ -79,7 +86,6 @@ export default function Home() {
       <section className="on-dark section bg-ink text-paper">
         <div className="container-x grid gap-12 md:grid-cols-2 md:items-center">
           <div>
-            <p className="eyebrow mb-3">הרשת</p>
             <h2 className="text-[1.6rem] leading-snug font-semibold md:text-4xl">רשת הפצה של {site.networkClaim}</h2>
             <span className="rule-gold mt-5" aria-hidden="true" />
             <p className="mt-5 text-lg text-muted-dark">
@@ -106,7 +112,7 @@ export default function Home() {
 
       <section className="section">
         <div className="container-x grid gap-12 md:grid-cols-[1fr_1.4fr]">
-          <SectionHeading eyebrow="שאלות נפוצות" title="לפני שמתחילים" />
+          <SectionHeading title="שאלות לפני שמתחילים" />
           <Accordion items={homeFaq} />
         </div>
       </section>

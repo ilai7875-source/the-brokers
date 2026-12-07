@@ -99,8 +99,9 @@ export function SectionHeading({
 }) {
   return (
     <div className="mb-10 max-w-2xl md:mb-14">
-      {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
-      <As className={As === "h1" ? "text-[2rem] leading-tight font-semibold md:text-5xl" : "text-[1.6rem] leading-snug font-semibold md:text-4xl"}>
+      {/* התווית שמעל הכותרת הוסרה בסבב העיצוב; הכותרת מספיקה */}
+      {void eyebrow}
+      <As className={As === "h1" ? "text-[2.1rem] leading-[1.15] font-semibold md:text-[3.25rem]" : "text-[1.75rem] leading-[1.2] font-semibold md:text-[2.6rem]"}>
         {title}
       </As>
       <span className="rule-gold mt-5" aria-hidden="true" />
@@ -182,9 +183,9 @@ export function PageHero({ eyebrow, title, lead, children }: { eyebrow?: string;
   return (
     <section className="on-dark bg-ink text-paper">
       <div className="container-x pt-14 pb-16 md:pt-24 md:pb-24">
-        {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
-        <h1 className="max-w-3xl text-[2rem] leading-tight font-semibold md:text-[3.25rem]">{title}</h1>
-        <span className="rule-gold mt-6" aria-hidden="true" />
+        {void eyebrow}
+        <h1 className="max-w-3xl text-[2.2rem] leading-[1.12] font-semibold md:text-[3.6rem]">{title}</h1>
+        <span className="rule-gold mt-7" aria-hidden="true" />
         {lead && <p className="mt-6 max-w-2xl text-lg text-muted-dark">{lead}</p>}
         {children && <div className="mt-10">{children}</div>}
       </div>
