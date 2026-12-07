@@ -58,3 +58,8 @@ python3 -m http.server 4321 -d out & python3 tests/e2e.py   # נגישות, טפ
 - `lib/seo.ts`: מטא-דאטה ונתונים מובנים.
 - `public/_headers`: כותרות אבטחה ל-Cloudflare.
 - `public/llms.txt`: תקציר לסורקי AI.
+
+
+## איך עדכונים עולים לאוויר
+כל שינוי שנשמר בענף main נבנה, נבדק (npm test) ועולה לאוויר אוטומטית דרך GitHub Actions (‎.github/workflows/deploy.yml). אחרי כל העלאה, IndexNow מודיע למנועי החיפוש על הדפים.
+מ-7.12.2026 Claude מחובר למאגר ומעלה עדכונים ישירות. העלאת קובצי update-....zip עדיין נתמכת כגיבוי (bootstrap.yml).
