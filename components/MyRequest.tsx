@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { btnClass } from "./ui";
-import { prepareUpload, uploadPhoto } from "@/lib/api";
+import { prepareUpload, runPool, uploadPhoto } from "@/lib/api";
 import { formatNumber, type Lang } from "@/lib/whatsapp";
 import { buyerLabels, display, photoLabels, sellerLabels } from "@/lib/leadLabels";
 import { CarCard, type PublicCar } from "./cars/CarCard";
@@ -63,6 +63,16 @@ const T = {
   },
 };
 
+function Skeleton({ label }: { label: string }) {
+  return (
+    <div role="status" aria-label={label} className="grid gap-6">
+      <div className="h-28 animate-pulse rounded-sm bg-line/60" />
+      <div className="h-64 animate-pulse rounded-sm bg-line/60" />
+      <span className="sr-only">{label}</span>
+    </div>
+  );
+}
+
 const REQUIRED_SLOTS = ["front", "back", "right", "left", "interior", "dash"];
 
 export function MyRequest({ lang = "he" }: { lang?: Lang }) {
@@ -105,16 +115,16 @@ export function MyRequest({ lang = "he" }: { lang?: Lang }) {
     let alive = true;
     (async () => {
       const next: Record<string, { url: string; pdf: boolean }> = {};
-      for (const p of lead.photos) {
+      await runPool(lead.photos, 4, async (p) => {
         try {
           const r = await fetch(`/api/photos/${p.id}?t=${encodeURIComponent(cred.t)}`);
-          if (!r.ok) continue;
+          if (!r.ok) return;
           const b = await r.blob();
           const u = URL.createObjectURL(b);
           urls.push(u);
           next[p.id] = { url: u, pdf: b.type === "application/pdf" };
         } catch { /* */ }
-      }
+      });
       if (alive) setThumbs(next);
     })();
     return () => { alive = false; urls.forEach((u) => URL.revokeObjectURL(u)); };
@@ -126,14 +136,15 @@ export function MyRequest({ lang = "he" }: { lang?: Lang }) {
     const have = new Set(lead.photos.map((p) => p.slot));
     const freeSlots = REQUIRED_SLOTS.filter((s) => !have.has(s));
     let ok = 0;
-    for (let i = 0; i < list.length; i++) {
-      setMsg(t.uploading(i + 1, list.length));
+    let done = 0;
+    setMsg(t.uploading(0, list.length));
+    await runPool(list, 3, async (f, i) => {
       try {
-        const blob = await prepareUpload(list[i]);
-        await uploadPhoto(cred.id, cred.t, docSlot || freeSlots[i] || "other", blob);
+        await uploadPhoto(cred.id, cred.t, docSlot || freeSlots[i] || "other", await prepareUpload(f));
         ok++;
       } catch { /* */ }
-    }
+      setMsg(t.uploading(++done, list.length));
+    });
     setMsg(ok === list.length ? t.uploaded(ok) : t.failed);
     await load(cred);
   }
@@ -144,7 +155,7 @@ export function MyRequest({ lang = "he" }: { lang?: Lang }) {
     if (res.ok) { setState("deleted"); setLead(null); }
   }
 
-  if (state === "loading") return <p role="status">{t.loading}</p>;
+  if (state === "loading") return <Skeleton label={t.loading} />;
   if (state === "bad") return <p role="alert" className="rounded-sm border border-line bg-white p-6">{t.bad}</p>;
   if (state === "deleted") return <p role="status" className="rounded-sm border border-line bg-white p-6">{t.deleted}</p>;
   if (!lead) return null;

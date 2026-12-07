@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { btnClass } from "../ui";
 import { formatNumber, isIsraeliPhone, toNumber } from "@/lib/whatsapp";
 import { display } from "@/lib/leadLabels";
-import { prepareUpload, uploadPhoto } from "@/lib/api";
+import { prepareUpload, runPool, uploadPhoto } from "@/lib/api";
 
 type Req = { ref: string; data: Record<string, unknown>; created_at: number };
 type Mine = { ref: string; buyerRef: string; approved: number; status: string; car: string; created_at: number };
@@ -69,10 +69,11 @@ function SubmitCar({ token, req, onDone }: { token: string; req: Req; onDone: ()
     setMsg("בודקים התאמה…");
     try {
       const res = await call(token, "cars", { method: "POST", body: JSON.stringify({ forRef: req.ref, data, ownerName, ownerPhone, consent }) });
-      for (let i = 0; i < files.length; i++) {
-        setMsg(`מעלים תמונות… ${i + 1} מתוך ${files.length}`);
-        try { await uploadPhoto(res.id, res.token, i === 0 ? "front" : "other", await prepareUpload(files[i])); } catch { /* */ }
-      }
+      let done = 0;
+      await runPool(files, 3, async (f, i) => {
+        try { await uploadPhoto(res.id, res.token, i === 0 ? "front" : "other", await prepareUpload(f)); } catch { /* */ }
+        setMsg(`מעלים תמונות… ${++done} מתוך ${files.length}`);
+      });
       setMsg(`הרכב נשלח (מספר ${res.ref}) ומחכה לאישור. תודה!`);
       setTimeout(onDone, 2500);
     } catch (err) {
@@ -134,9 +135,7 @@ export function AgentApp() {
 
   const load = useCallback(async (t: string) => {
     try {
-      const me = await call(t, "me");
-      const r = await call(t, "requests");
-      const m = await call(t, "mine");
+      const [me, r, m] = await Promise.all([call(t, "me"), call(t, "requests"), call(t, "mine")]);
       setName(me.name);
       setReqs(r.requests);
       setMine(m.cars);

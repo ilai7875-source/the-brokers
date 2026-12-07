@@ -41,6 +41,8 @@ const SCHEMA = [
     size INTEGER NOT NULL, bytes BLOB NOT NULL, created_at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS photos_lead ON photos(lead_id)`,
   `CREATE INDEX IF NOT EXISTS leads_ip ON leads(ip_hash, created_at)`,
+  `CREATE INDEX IF NOT EXISTS leads_kind_status ON leads(kind, status, created_at)`,
+  `CREATE INDEX IF NOT EXISTS leads_ref ON leads(ref)`,
   `CREATE TABLE IF NOT EXISTS login_fails (ip_hash TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS login_fails_ip ON login_fails(ip_hash, at)`,
 ];
@@ -64,6 +66,14 @@ async function db(env: Env): Promise<D1Database> {
     await env.DB.batch(SCHEMA.map((s) => env.DB!.prepare(s)));
     for (const m of MIGRATIONS) {
       try { await env.DB.prepare(m).run(); } catch { /* כבר קיים */ }
+    }
+    // אינדקסים לחיפושים הנפוצים (אחרי שהעמודות קיימות)
+    for (const ix of [
+      `CREATE INDEX IF NOT EXISTS leads_catalog ON leads(kind, published, approved, status, updated_at)`,
+      `CREATE INDEX IF NOT EXISTS leads_for_buyer ON leads(for_buyer)`,
+      `CREATE INDEX IF NOT EXISTS leads_agent ON leads(agent_id, created_at)`,
+    ]) {
+      try { await env.DB.prepare(ix).run(); } catch { /* */ }
     }
     schemaReady = true;
   }
@@ -396,11 +406,28 @@ function publicBuyer(lead: Record<string, unknown>) {
   return { ref: lead.ref, data: pick(JSON.parse(String(lead.data || "{}")), PUBLIC_BUYER_FIELDS), created_at: lead.created_at };
 }
 
+/** כל התמונות של כמה פניות בשאילתה אחת (בלי הקבצים עצמם) */
+async function photosFor(d: D1Database, ids: string[]) {
+  const map = new Map<string, Record<string, unknown>[]>();
+  for (let i = 0; i < ids.length; i += 90) {
+    const chunk = ids.slice(i, i + 90);
+    if (!chunk.length) continue;
+    const rows = (await d.prepare(`SELECT id, lead_id, slot FROM photos WHERE lead_id IN (${chunk.map(() => "?").join(",")}) ORDER BY created_at`).bind(...chunk).all()).results;
+    for (const r of rows) {
+      const k = String(r.lead_id);
+      if (!map.has(k)) map.set(k, []);
+      map.get(k)!.push(r);
+    }
+  }
+  return map;
+}
+
 async function catalog(env: Env) {
   const d = await db(env);
-  const leads = (await d.prepare("SELECT * FROM leads WHERE kind = 'seller' AND published = 1 AND approved = 1 AND status != 'closed' ORDER BY updated_at DESC LIMIT 500").all()).results;
-  const out = [];
-  for (const l of leads) out.push(publicCar(l, await photosOf(d, String(l.id))));
+  // שתי שאילתות בלבד: הרכבים, ואז כל התמונות שלהם יחד (בלי בקשה נפרדת לכל רכב), ורק העמודות שצריך
+  const leads = (await d.prepare("SELECT id, ref, data, updated_at FROM leads WHERE kind = 'seller' AND published = 1 AND approved = 1 AND status != 'closed' ORDER BY updated_at DESC LIMIT 500").all()).results;
+  const photos = await photosFor(d, leads.map((l) => String(l.id)));
+  const out = leads.map((l) => publicCar(l, photos.get(String(l.id)) || []));
   return new Response(JSON.stringify({ cars: out }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" } });
 }
 
@@ -424,14 +451,11 @@ async function myMatches(env: Env, url: URL) {
   if (buyer.kind !== "buyer") return json({ cars: [] });
   const bdata = JSON.parse(String(buyer.data || "{}"));
   const sellers = (await d.prepare(
-    `SELECT * FROM leads WHERE kind = 'seller' AND approved = 1 AND status != 'closed' AND (published = 1 OR for_buyer = ?) ORDER BY updated_at DESC LIMIT 500`
+    `SELECT id, ref, data, updated_at, for_buyer FROM leads WHERE kind = 'seller' AND approved = 1 AND status != 'closed' AND (published = 1 OR for_buyer = ?) ORDER BY updated_at DESC LIMIT 500`
   ).bind(id).all()).results;
-  const out = [];
-  for (const s of sellers) {
-    const forMe = s.for_buyer === id;
-    if (!forMe && !matchSellerToBuyer(JSON.parse(String(s.data || "{}")), bdata)) continue;
-    out.push({ ...publicCar(s, await photosOf(d, String(s.id))), forYou: forMe });
-  }
+  const fit = sellers.filter((s) => s.for_buyer === id || matchSellerToBuyer(JSON.parse(String(s.data || "{}")), bdata));
+  const photos = await photosFor(d, fit.map((s) => String(s.id)));
+  const out = fit.map((s) => ({ ...publicCar(s, photos.get(String(s.id)) || []), forYou: s.for_buyer === id }));
   return json({ cars: out });
 }
 
@@ -473,7 +497,7 @@ async function requireAgent(request: Request, env: Env) {
 
 async function agentRequests(env: Env) {
   const d = await db(env);
-  const buyers = (await d.prepare("SELECT * FROM leads WHERE kind = 'buyer' AND status != 'closed' ORDER BY created_at DESC LIMIT 300").all()).results;
+  const buyers = (await d.prepare("SELECT ref, data, created_at FROM leads WHERE kind = 'buyer' AND status != 'closed' ORDER BY created_at DESC LIMIT 300").all()).results;
   return json({ requests: buyers.map(publicBuyer) });
 }
 

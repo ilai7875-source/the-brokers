@@ -41,9 +41,10 @@ export async function compressImage(file: File): Promise<Blob> {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("no_canvas");
   ctx.drawImage(bitmap as CanvasImageSource, 0, 0, canvas.width, canvas.height);
-  for (const q of [0.8, 0.65, 0.5]) {
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", q));
-    if (blob && blob.size < 1_400_000) return blob;
+  // WebP קטן בערך בשליש מ-JPEG באותה איכות. דפדפן שלא יודע לייצר WebP יחזיר PNG, ואז עוברים ל-JPEG.
+  for (const [type, q] of [["image/webp", 0.78], ["image/jpeg", 0.8], ["image/jpeg", 0.65], ["image/jpeg", 0.5]] as const) {
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, type, q));
+    if (blob && blob.type === type && blob.size < 1_400_000) return blob;
   }
   throw new Error("image_too_large");
 }
@@ -148,4 +149,16 @@ export async function prepareUpload(file: File): Promise<Blob> {
     return new Blob([await file.arrayBuffer()], { type: "application/pdf" });
   }
   return compressImage(file);
+}
+
+/** מריץ משימות במקביל, עד n בכל רגע (למשל העלאת 3 תמונות יחד) */
+export async function runPool<T>(items: T[], n: number, fn: (item: T, index: number) => Promise<void>) {
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      await fn(items[i], i);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker));
 }

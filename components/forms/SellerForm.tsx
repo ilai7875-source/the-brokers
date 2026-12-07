@@ -10,7 +10,7 @@ import { PhotoSlots, type PhotoMap, type PhotoSlot } from "./PhotoSlots";
 import { DocUploads, type DocCategory, type DocMap } from "./DocUploads";
 import { makes, makesEn, regions, years } from "./data";
 import { buildSellerMessage, isIsraeliPhone, type Lang } from "@/lib/whatsapp";
-import { lookupPlate, myLink, prepareUpload, saveOrUpdate, uploadPhoto, type SaveResult } from "@/lib/api";
+import { lookupPlate, myLink, prepareUpload, runPool, saveOrUpdate, uploadPhoto, type SaveResult } from "@/lib/api";
 import { useSessionDraft } from "./useSessionDraft";
 import { btnClass } from "../ui";
 
@@ -441,31 +441,30 @@ export function SellerForm({ lang = "he" }: { lang?: Lang }) {
     const res = await saveOrUpdate(saved.current, "seller", lang, name, phone, data, website || "");
     saved.current = res;
     const queue = t.slots.filter((s) => photos[s.key] && uploaded.current.get(s.key) !== photos[s.key]);
-    let ok = 0;
-    for (let i = 0; i < queue.length; i++) {
-      const s = queue[i];
-      onStatus(t.uploading(i + 1, queue.length));
+    let done = 0;
+    onStatus(t.uploading(0, queue.length));
+    await runPool(queue, 3, async (s) => {
       try {
         const blob = await prepareUpload(photos[s.key]!);
         await uploadPhoto(res.id, res.token, s.key, blob);
         uploaded.current.set(s.key, photos[s.key]!);
-        ok++;
       } catch {
-        /* ממשיכים לתמונה הבאה; המשתמש יוכל להשלים דרך הקישור האישי */
+        /* ממשיכים; המשתמש יוכל להשלים דרך הקישור האישי */
       }
-    }
-    void ok;
+      onStatus(t.uploading(++done, queue.length));
+    });
     const docQueue = t.docs.flatMap((c) => (docs[c.key] || []).filter((f) => !uploadedDocs.current.has(f)).map((f) => ({ c, f })));
-    for (let i = 0; i < docQueue.length; i++) {
-      onStatus(t.docsUploading(i + 1, docQueue.length));
+    let docsDone = 0;
+    await runPool(docQueue, 3, async (item) => {
       try {
-        const blob = await prepareUpload(docQueue[i].f);
-        await uploadPhoto(res.id, res.token, `doc_${docQueue[i].c.key}`, blob);
-        uploadedDocs.current.add(docQueue[i].f);
+        const blob = await prepareUpload(item.f);
+        await uploadPhoto(res.id, res.token, `doc_${item.c.key}`, blob);
+        uploadedDocs.current.add(item.f);
       } catch {
         /* ממשיכים; אפשר להשלים דרך הקישור האישי */
       }
-    }
+      onStatus(t.docsUploading(++docsDone, docQueue.length));
+    });
     return {
       saved: { ref: res.ref, photos: uploaded.current.size, docs: uploadedDocs.current.size, missingPhotos: missingPhotoLabels() },
       link: myLink(res.id, res.token, lang),

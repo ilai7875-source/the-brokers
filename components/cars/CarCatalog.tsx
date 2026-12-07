@@ -13,6 +13,7 @@ export function CarCatalog() {
   const [maxPrice, setMaxPrice] = useState("");
   const [minYear, setMinYear] = useState("");
   const [region, setRegion] = useState("");
+  const [shown, setShown] = useState(24); // ברשימה ארוכה מציגים 24 בכל פעם
 
   useEffect(() => {
     fetch("/api/catalog")
@@ -34,7 +35,24 @@ export function CarCatalog() {
   });
 
   if (err) return <p role="alert" className="rounded-sm border border-line bg-white p-6">לא הצלחנו לטעון את הרכבים כרגע. נסו שוב בעוד רגע.</p>;
-  if (!cars) return <p role="status">טוענים רכבים…</p>;
+  if (!cars) {
+    // שלד של כרטיסים בזמן הטעינה, כדי שהעמוד לא ייראה ריק או קופץ
+    return (
+      <div role="status" aria-label="טוענים רכבים" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="overflow-hidden rounded-sm border border-line bg-white">
+            <div className="aspect-[4/3] animate-pulse bg-line/60" />
+            <div className="grid gap-2 p-4">
+              <div className="h-4 w-1/3 animate-pulse bg-line/60" />
+              <div className="h-5 w-2/3 animate-pulse bg-line/60" />
+              <div className="h-4 w-1/2 animate-pulse bg-line/60" />
+            </div>
+          </div>
+        ))}
+        <span className="sr-only">טוענים רכבים…</span>
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-6">
@@ -67,8 +85,13 @@ export function CarCatalog() {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((c) => <CarCard key={c.ref} car={c} photoUrl={(id) => `/api/catalog/photo/${id}`} />)}
+          {list.slice(0, shown).map((c) => <CarCard key={c.ref} car={c} photoUrl={(id) => `/api/catalog/photo/${id}`} />)}
         </div>
+      )}
+      {list.length > shown && (
+        <button type="button" className="justify-self-center rounded-sm border border-ink px-6 py-3 font-medium hover:bg-ink hover:text-paper" onClick={() => setShown((n) => n + 24)}>
+          הצגת עוד רכבים ({list.length - shown})
+        </button>
       )}
     </div>
   );
