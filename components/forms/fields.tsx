@@ -139,3 +139,72 @@ export function CheckboxField({ label, reg, error, children }: { label: string; 
     </div>
   );
 }
+
+export function CheckboxGroup({
+  legend,
+  options,
+  reg,
+  optionalLabel,
+  hint,
+}: {
+  legend: string;
+  options: { value: string; label: string }[];
+  reg: UseFormRegisterReturn;
+  optionalLabel?: string;
+  hint?: string;
+}) {
+  const id = useId();
+  return (
+    <fieldset aria-describedby={hint ? `${id}-hint` : undefined}>
+      <legend className="field-label">
+        {legend}
+        {optionalLabel && <span className="ms-2 text-sm font-normal text-muted">{optionalLabel}</span>}
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <label key={o.value} className="relative cursor-pointer">
+            <input type="checkbox" value={o.value} className="peer sr-only" {...reg} />
+            <span className="flex min-h-[46px] items-center rounded-sm border border-line bg-white px-4 text-[0.95rem] transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-dark">
+              {o.label}
+            </span>
+          </label>
+        ))}
+      </div>
+      {hint && <p id={`${id}-hint`} className="field-hint">{hint}</p>}
+    </fieldset>
+  );
+}
+
+/** קבוצת כפתורי בחירה עם שגיאה (לשדות חובה) */
+export function RequiredRadio({
+  legend,
+  options,
+  reg,
+  error,
+  hint,
+}: {
+  legend: string;
+  options: { value: string; label: string }[];
+  reg: UseFormRegisterReturn;
+  error?: FieldError;
+  hint?: string;
+}) {
+  const id = useId();
+  return (
+    <fieldset aria-describedby={[hint ? `${id}-hint` : "", error ? `${id}-err` : ""].filter(Boolean).join(" ") || undefined} aria-invalid={error ? true : undefined}>
+      <legend className="field-label">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <label key={o.value} className="relative cursor-pointer">
+            <input type="radio" value={o.value} className="peer sr-only" {...reg} />
+            <span className={`flex min-h-[46px] items-center rounded-sm border bg-white px-4 text-[0.95rem] transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-dark ${error ? "border-error" : "border-line"}`}>
+              {o.label}
+            </span>
+          </label>
+        ))}
+      </div>
+      {hint && <p id={`${id}-hint`} className="field-hint">{hint}</p>}
+      {error?.message && <p id={`${id}-err`} className="field-error">{error.message}</p>}
+    </fieldset>
+  );
+}

@@ -20,9 +20,9 @@ export default function Page() {
       <section className="section" id="form">
         <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.6fr]">
           <div>
-            <h2 className="text-[1.6rem] font-semibold md:text-3xl">Short form, organised message</h2>
+            <h2 className="text-[1.6rem] font-semibold md:text-3xl">All the details once, no rounds of questions</h2>
             <span className="rule-gold mt-5" aria-hidden="true" />
-            <p className="mt-5 text-muted">Fill in what you know and skip the rest. At the end you can review and edit the message before sending it on WhatsApp. Nothing is stored on this website.</p>
+            <p className="mt-5 text-muted">The more complete the details and photos, the faster buyers decide and the fewer questions you answer again and again. No sign-up needed. At the end your details are saved with us, you get a personal link for updates, and you send us an organised WhatsApp message.</p>
           </div>
           <SellerForm lang="en" />
         </div>

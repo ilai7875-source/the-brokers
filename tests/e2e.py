@@ -15,7 +15,7 @@ PAGES = ["/", "/sell/", "/find/", "/how-it-works/", "/fees/", "/ad-generator/", 
          "/guides/sell-car-without-hassle/", "/guides/used-car-checklist/", "/guides/car-ownership-transfer/",
          "/guides/broker-vs-dealer-vs-private/", "/guides/power-of-attorney-car-transfer/", "/guides/used-electric-hybrid-car-checklist/", "/guides/used-car-hidden-costs/", "/guides/how-much-is-my-car-worth/", "/guides/annual-car-test-license-renewal/", "/guides/buying-ex-leasing-car/", "/guides/selling-car-before-moving-abroad/", "/faq/", "/about/", "/privacy/", "/terms/", "/accessibility/",
          "/en/", "/en/sell/", "/en/find/", "/en/guides/", "/en/guides/buying-used-car-in-israel/",
-         "/en/guides/selling-your-car-in-israel/", "/en/about/", "/does-not-exist/"]
+         "/en/guides/selling-your-car-in-israel/", "/en/about/", "/admin/", "/my/", "/en/my/", "/agent/", "/does-not-exist/"]  # /cars/ צריך שרת API ונבדק ב-e2e_leads.py
 WA = "https://wa.me/972584700602"
 results = {"pass": [], "fail": []}
 
@@ -60,7 +60,8 @@ with sync_playwright() as p:
             if not any(name in f for f in results["fail"]): ok(name)
         ctx.close()
 
-    # --- טופס מוכר ---
+    # --- טפסים בלי שרת (גיבוי): השמירה נכשלת, אבל ההודעה והקישור ל-WhatsApp עובדים ---
+    # הזרימה המלאה עם שמירה, תמונות וניהול נבדקת ב-tests/e2e_leads.py
     ctx = browser.new_context(viewport={"width": 375, "height": 812})
     page = ctx.new_page()
     page.goto(BASE + "/sell/", wait_until="networkidle")
@@ -71,45 +72,38 @@ with sync_playwright() as p:
     focused_invalid = page.evaluate("document.activeElement && document.activeElement.getAttribute('aria-invalid')")
     if errs >= 3 and focused_invalid == "true": ok("seller: required fields block step 1 and focus first error")
     else: bad("seller required", f"errors={errs} focus={focused_invalid}")
-    form.get_by_label("יצרן").fill("טויוטה")
-    form.get_by_label("דגם").fill("קורולה")
-    form.get_by_label("שנתון").select_option("2019")
-    form.get_by_role("button", name="המשך").click()
-    form.get_by_role("button", name="דלג על השלב").click()
-    form.get_by_label("מחיר מבוקש (₪)").fill("79000")
-    form.get_by_text("גמיש", exact=True).click()
-    form.get_by_role("button", name="המשך").click()
-    form.get_by_role("button", name="המשך").click()
-    msg = form.locator("textarea").input_value()
-    if "רכב: טויוטה קורולה 2019" in msg and "79,000 ₪ (גמיש)" in msg and "קילומטראז': לא צוין" in msg: ok("seller: message built with skipped fields marked")
-    else: bad("seller message", msg)
-    if form.locator(f'a[href^="{WA}"]').count() == 0 and form.get_by_role("button", name="פתיחת WhatsApp עם ההודעה").is_disabled(): ok("seller: send blocked until consent")
-    else: bad("seller consent", "send available without consent")
-    form.get_by_label("אני מסכים/ה", exact=False).check()
-    href = form.locator(f'a[href^="{WA}"]').get_attribute("href")
-    if href and "טויוטה" in unquote(href): ok("seller: WhatsApp link has the message and correct number")
-    else: bad("seller link", str(href))
-    form.locator("textarea").fill("טקסט ערוך")
-    href = form.locator(f'a[href^="{WA}"]').get_attribute("href")
-    if href and unquote(href).endswith("טקסט ערוך"): ok("seller: edited text goes into the link")
-    else: bad("seller edit", str(href))
-    page.screenshot(path=str(SHOTS / "flow_seller_preview.png"), full_page=True)
 
-    # --- טופס קונה ---
     page.goto(BASE + "/find/", wait_until="networkidle")
-    form = page.locator('form[aria-label="טופס איתור רכב"]')
+    form = page.locator('form[aria-label="שאלון איתור רכב"]')
     form.get_by_role("button", name="המשך").click()
     if form.locator(".field-error").count() == 2: ok("buyer: model/budget required")
     else: bad("buyer required", str(form.locator(".field-error").count()))
     form.get_by_label("פתוח/ה גם להצעות").check()
     form.get_by_label("תקציב מקסימלי (₪)").fill("80000")
     form.get_by_role("button", name="המשך").click()
-    form.get_by_role("button", name="דלג על השלב").click()
+    form.get_by_label("שנתון: לא ישן משנת").select_option("2018")
+    form.get_by_label("קילומטראז' מקסימלי").select_option("לא משנה")
+    form.locator("fieldset", has_text="יד מקסימלית").locator("label").filter(has_text="לא משנה").click()
+    form.locator("label").filter(has_text="מתאים לי").click()
     form.get_by_role("button", name="המשך").click()
+    form.get_by_label("אזור").select_option("צפון")
+    form.locator("label").filter(has_text="מיידי").click()
+    form.locator("fieldset", has_text="מימון").locator("label").filter(has_text="לא").first.click()
+    form.get_by_role("button", name="המשך").click()
+    form.get_by_label("שם", exact=True).fill("בדיקה")
+    form.get_by_label("טלפון", exact=True).fill("0501234567")
+    form.get_by_label("קראתי ואני מאשר/ת", exact=False).check()
+    form.get_by_role("button", name="שמירה והמשך לשליחה").click()
+    page.wait_for_timeout(1500)
     msg = form.locator("textarea").input_value()
     href = form.locator(f'a[href^="{WA}"]').get_attribute("href")
-    if "תקציב: עד 80,000 ₪" in msg and "פתוח גם להצעות אחרות" in msg and href: ok("buyer: message and link")
-    else: bad("buyer message", msg)
+    fallback = form.get_by_text("לא הצלחנו לשמור").count()
+    if "תקציב: עד 80,000 ₪" in msg and "פתוח גם להצעות אחרות" in msg and href and fallback == 1: ok("buyer: fallback to WhatsApp when saving fails")
+    else: bad("buyer fallback", f"{fallback} {msg}")
+    form.locator("textarea").fill("טקסט ערוך")
+    href = form.locator(f'a[href^="{WA}"]').get_attribute("href")
+    if href and unquote(href).endswith("טקסט ערוך"): ok("buyer: edited text goes into the link")
+    else: bad("buyer edit", str(href))
 
     # --- מחולל מודעה ---
     page.goto(BASE + "/ad-generator/", wait_until="networkidle")

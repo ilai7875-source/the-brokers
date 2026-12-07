@@ -4,7 +4,7 @@ import { guides } from "@/content/guides";
 
 export const dynamic = "force-static";
 
-const he = ["/", "/sell/", "/find/", "/how-it-works/", "/fees/", "/ad-generator/", "/guides/", "/faq/", "/about/", "/privacy/", "/terms/", "/accessibility/"];
+const he = ["/", "/sell/", "/find/", "/cars/", "/how-it-works/", "/fees/", "/ad-generator/", "/guides/", "/faq/", "/about/", "/privacy/", "/terms/", "/accessibility/"];
 const en = ["/en/", "/en/sell/", "/en/find/", "/en/guides/", "/en/about/"];
 const pairs: Record<string, string> = { "/": "/en/", "/sell/": "/en/sell/", "/find/": "/en/find/", "/guides/": "/en/guides/", "/about/": "/en/about/" };
 

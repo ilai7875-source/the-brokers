@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 export default function robots(): MetadataRoute.Robots {
   const agents = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "GPTBot", "PerplexityBot", "Google-Extended", "ClaudeBot", "Claude-SearchBot", "Applebot"];
   return {
-    rules: [...agents.map((userAgent) => ({ userAgent, allow: "/" })), { userAgent: "*", allow: "/" }],
+    rules: [...agents.map((userAgent) => ({ userAgent, allow: "/", disallow: ["/admin/", "/agent/", "/my/", "/en/my/", "/api/"] })), { userAgent: "*", allow: "/", disallow: ["/admin/", "/agent/", "/my/", "/en/my/", "/api/"] }],
     sitemap: `${site.url}/sitemap.xml`,
     host: site.url,
   };

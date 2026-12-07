@@ -20,9 +20,9 @@ export default function Page() {
       <section className="section" id="form">
         <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.6fr]">
           <div>
-            <h2 className="text-[1.6rem] font-semibold md:text-3xl">Three questions and we start</h2>
+            <h2 className="text-[1.6rem] font-semibold md:text-3xl">A short questionnaire, and we search for exactly what you want</h2>
             <span className="rule-gold mt-5" aria-hidden="true" />
-            <p className="mt-5 text-muted">Only a model (or openness to suggestions) and a budget are required.</p>
+            <p className="mt-5 text-muted">Only a model (or openness to suggestions), budget, area, timing and contact details are required. Every extra preference helps us offer only cars that truly fit. No sign-up needed.</p>
           </div>
           <BuyerForm lang="en" />
         </div>

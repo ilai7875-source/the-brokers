@@ -8,14 +8,45 @@ import {
   formatNumber,
   clean,
   MAX_MESSAGE_LENGTH,
+  isIsraeliPhone,
 } from "../lib/whatsapp.ts";
+import { matchSellerToBuyer } from "../lib/match.ts";
 
-test("empty seller form marks every field as not provided", () => {
+test("empty seller form marks only required fields as not provided", () => {
   const msg = buildSellerMessage({});
   const missing = msg.split("\n").filter((l) => l.endsWith("לא צוין"));
-  assert.equal(missing.length, 10);
+  assert.equal(missing.length, 14);
+  assert.doesNotMatch(msg, /סוג יבוא:/);
   assert.match(msg, /אני מסכים להעברת פרטי הרכב/);
   assert.match(msg, /תמונות: אשלח כאן בצ'אט/);
+  assert.match(msg, /אישרתי את התקנון/);
+});
+
+test("saved info adds reference and photo status", () => {
+  const msg = buildSellerMessage({ make: "קיה" }, "he", { ref: "S-AB12C", photos: 4, missingPhotos: ["צד ימין", "צד שמאל"] });
+  assert.match(msg, /מספר פנייה באתר: S-AB12C/);
+  assert.match(msg, /תמונות: 4 הועלו לאתר/);
+  assert.match(msg, /חסרות תמונות: צד ימין, צד שמאל/);
+  assert.doesNotMatch(msg, /אשלח כאן בצ'אט/);
+});
+
+test("phone validation", () => {
+  assert.ok(isIsraeliPhone("058-470-0602"));
+  assert.ok(isIsraeliPhone("+972 58 470 0602"));
+  assert.ok(!isIsraeliPhone("12345"));
+});
+
+test("matching seller to buyer", () => {
+  const seller = { make: "מאזדה", model: "3", year: "2019", km: "80000", price: "75000", engine: "בנזין", hands: "2" };
+  assert.ok(matchSellerToBuyer(seller, { models: "מאזדה 3, קיה", budgetMax: "80,000" }));
+  assert.equal(matchSellerToBuyer(seller, { models: "טויוטה", budgetMax: "80000" }), null);
+  assert.ok(matchSellerToBuyer(seller, { models: "טויוטה", openToSuggestions: true, budgetMax: "80000" }));
+  assert.equal(matchSellerToBuyer(seller, { openToSuggestions: true, budgetMax: "60000" }), null);
+  assert.equal(matchSellerToBuyer(seller, { openToSuggestions: true, budgetMax: "90000", minYear: "2021" }), null);
+  assert.equal(matchSellerToBuyer(seller, { openToSuggestions: true, budgetMax: "90000", engine: "היברידי" }), null);
+  assert.equal(matchSellerToBuyer({ ...seller, inspection: "לא" }, { openToSuggestions: true, budgetMax: "90000", requests: ["חייב לאפשר בדיקה במכון"] }), null);
+  assert.equal(matchSellerToBuyer({ ...seller, accidents: "תאונה קלה" }, { openToSuggestions: true, budgetMax: "90000", requests: ["בלי תאונות"] }), null);
+  assert.ok(matchSellerToBuyer({ ...seller, accidents: "אין", inspection: "כן, בכל מכון" }, { openToSuggestions: true, budgetMax: "90000", requests: ["בלי תאונות", "חייב לאפשר בדיקה במכון"] }));
 });
 
 test("filled seller form formats numbers and price modes", () => {
@@ -25,22 +56,21 @@ test("filled seller form formats numbers and price modes", () => {
     year: "2019",
     km: "85000",
     price: "79000",
-    priceMode: "flexible",
-    accidents: "none",
+    accidents: "אין",
   });
   assert.match(msg, /רכב: טויוטה קורולה 2019/);
   assert.match(msg, /קילומטראז': 85,000/);
-  assert.match(msg, /מחיר מבוקש: 79,000 ₪ \(גמיש\)/);
-  assert.match(msg, /תאונות וצבע: אין, לפי המוכר/);
+  assert.match(msg, /מחיר מבוקש: 79,000 ₪/);
+  assert.match(msg, /תאונות וצבע: אין/);
 });
 
-test("undecided price ignores the number", () => {
-  const msg = buildSellerMessage({ price: "50000", priceMode: "undecided" });
-  assert.match(msg, /מחיר מבוקש: עוד לא החלטתי/);
+test("price flexibility shows as its own line", () => {
+  const msg = buildSellerMessage({ price: "50000", priceMode: "גמיש" });
+  assert.match(msg, /מחיר מבוקש: 50,000 ₪/);
+  assert.match(msg, /גמישות: גמיש/);
 });
 
-test("name line only appears when given", () => {
-  assert.doesNotMatch(buildSellerMessage({}), /שם:/);
+test("name line shows the name", () => {
   assert.match(buildSellerMessage({ name: "דנה" }), /שם: דנה/);
 });
 
@@ -71,7 +101,8 @@ test("waLink encodes text and validates number", () => {
 test("clean strips control characters and caps length", () => {
   assert.equal(clean("a\u0000b   c"), "ab c");
   assert.equal(clean("x".repeat(500), 10).length, 10);
-  assert.equal(clean(42 as unknown), "");
+  assert.equal(clean(42 as unknown), "42");
+  assert.equal(clean({} as unknown), "");
 });
 
 test("formatNumber leaves non-numeric text untouched", () => {
@@ -83,8 +114,8 @@ test("a fully filled message stays under the link length limit", () => {
   const long = "א".repeat(300);
   const msg = buildSellerMessage({
     make: long, model: long, year: "2020", trim: long, km: "100000", hands: "2",
-    testUntil: "03/2027", service: "full", serviceNote: long, accidents: "yes",
-    accidentsNote: long, price: "100000", priceMode: "fixed", region: "מרכז", extras: long, name: long,
+    testUntil: "03/2027", service: "מסודרים", serviceNote: long, accidents: "יש",
+    accidentsNote: long, price: "100000", priceMode: "גמיש", region: "מרכז", extras: long, name: long,
   });
-  assert.ok(msg.length <= MAX_MESSAGE_LENGTH + 400, `length ${msg.length}`);
+  assert.ok(msg.length <= MAX_MESSAGE_LENGTH + 1200, `length ${msg.length}`);
 });

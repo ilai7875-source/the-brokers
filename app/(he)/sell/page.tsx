@@ -29,10 +29,10 @@ export default function SellPage() {
       <section className="section" id="form" aria-labelledby="form-title">
         <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.6fr]">
           <div>
-            <h2 id="form-title" className="text-[1.6rem] font-semibold md:text-3xl">טופס קצר, הודעה מסודרת</h2>
+            <h2 id="form-title" className="text-[1.6rem] font-semibold md:text-3xl">כל הפרטים פעם אחת, בלי סבבי שאלות</h2>
             <span className="rule-gold mt-5" aria-hidden="true" />
             <p className="mt-5 text-muted">
-              ממלאים מה שידוע ומדלגים על השאר. בסוף תראו את ההודעה המלאה, תוכלו לערוך אותה ולשלוח לנו ב-WhatsApp. האתר לא שומר שום פרט.
+              ככל שהפרטים והתמונות מלאים יותר, קונים מחליטים מהר יותר, ואתם לא צריכים לענות על אותן שאלות שוב ושוב. אין צורך להירשם. בסוף הפרטים נשמרים אצלנו, תקבלו קישור אישי לעדכון, ותשלחו לנו הודעה מסודרת ב-WhatsApp.
             </p>
             <p className="mt-4 text-muted">מעדיפים לכתוב חופשי? גם זה בסדר:</p>
             <WhatsAppButton kind="sell" variant="outline" className="mt-3" />

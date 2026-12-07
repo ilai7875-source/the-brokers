@@ -29,9 +29,9 @@ export default function FindPage() {
       <section className="section" id="form" aria-labelledby="form-title">
         <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.6fr]">
           <div>
-            <h2 id="form-title" className="text-[1.6rem] font-semibold md:text-3xl">שלוש שאלות, ואנחנו מתחילים</h2>
+            <h2 id="form-title" className="text-[1.6rem] font-semibold md:text-3xl">שאלון קצר, ומחפשים בדיוק מה שאתם רוצים</h2>
             <span className="rule-gold mt-5" aria-hidden="true" />
-            <p className="mt-5 text-muted">חובה רק דגם (או פתיחות להצעות) ותקציב. כל השאר עוזר, אבל לא חובה.</p>
+            <p className="mt-5 text-muted">חובה רק דגם (או פתיחות להצעות), תקציב, אזור, תזמון ופרטי קשר. כל העדפה נוספת עוזרת לנו להציע רק רכבים שבאמת מתאימים. אין צורך להירשם.</p>
             <p className="mt-4 text-muted">מעדיפים לכתוב חופשי?</p>
             <WhatsAppButton kind="buy" variant="outline" className="mt-3" />
           </div>

@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { btnClass, WhatsAppIcon } from "../ui";
 import { site } from "@/site.config";
-import { waLink, MAX_MESSAGE_LENGTH, type Lang } from "@/lib/whatsapp";
+import { waLink, MAX_MESSAGE_LENGTH, type Lang, type SavedInfo } from "@/lib/whatsapp";
+
+export type SubmitOutcome = { saved: SavedInfo; link?: string; error?: string };
 
 const T = {
   he: {
@@ -19,6 +21,15 @@ const T = {
     copy: "העתקת ההודעה",
     copied: "ההודעה הועתקה",
     textareaLabel: "טקסט ההודעה",
+    finish: "שמירה והמשך לשליחה",
+    saving: "שומרים את הפרטים…",
+    savedTitle: (ref: string) => `הפרטים נשמרו. מספר הפנייה שלך: ${ref}`,
+    savedLead: "זה הקישור האישי שלך. דרכו אפשר לחזור בכל זמן, להוסיף תמונות או למחוק את הפנייה. כדאי לשמור אותו.",
+    copyLink: "העתקת הקישור האישי",
+    linkCopied: "הקישור הועתק",
+    saveFailed: "לא הצלחנו לשמור את הפרטים באתר כרגע. אפשר עדיין לשלוח אותם ב-WhatsApp, והכול יגיע אלינו.",
+    lastStep: "השלב האחרון: לחצו כדי לפתוח את WhatsApp ולשלוח לנו את ההודעה.",
+    progress: (p: number) => `השלמת ${p}% מהפרטים`,
   },
   en: {
     step: (i: number, n: number) => `Step ${i} of ${n}`,
@@ -33,6 +44,15 @@ const T = {
     copy: "Copy message",
     copied: "Message copied",
     textareaLabel: "Message text",
+    finish: "Save and continue",
+    saving: "Saving your details…",
+    savedTitle: (ref: string) => `Saved. Your reference number: ${ref}`,
+    savedLead: "This is your personal link. Use it any time to come back, add photos or delete your request. Keep it somewhere safe.",
+    copyLink: "Copy personal link",
+    linkCopied: "Link copied",
+    saveFailed: "We couldn't save your details on the website right now. You can still send them on WhatsApp and everything will reach us.",
+    lastStep: "Last step: open WhatsApp and send us the message.",
+    progress: (p: number) => `${p}% of the details completed`,
   },
 };
 
@@ -46,12 +66,20 @@ export function FormShell({
   previewExtra,
   canSend,
   formLabel,
+  submit,
+  progress,
+  progressNote,
 }: {
   lang: Lang;
   steps: StepDef[];
   /** מחזיר true אם אפשר להתקדם מהשלב */
   validateStep: (index: number) => Promise<boolean>;
-  buildMessage: () => string;
+  buildMessage: (saved: SavedInfo) => string;
+  /** שמירה בשרת בסוף השלב האחרון. מקבל פונקציה לעדכון טקסט ההתקדמות. */
+  submit?: (onStatus: (text: string) => void) => Promise<SubmitOutcome>;
+  /** כמה מהטופס מולא, בין 0 ל-1 */
+  progress?: number;
+  progressNote?: string;
   /** תוכן נוסף במסך התצוגה המקדימה (למשל הסכמה) */
   previewExtra?: ReactNode;
   canSend: boolean;
@@ -62,6 +90,9 @@ export function FormShell({
   const [index, setIndex] = useState(0);
   const [message, setMessage] = useState("");
   const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState("");
+  const [outcome, setOutcome] = useState<SubmitOutcome | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   const isPreview = index === steps.length;
@@ -74,15 +105,45 @@ export function FormShell({
     headingRef.current?.focus();
   }, [index]);
 
+  async function finish() {
+    if (!submit) {
+      setMessage(buildMessage(null));
+      return;
+    }
+    setBusy(t.saving);
+    try {
+      const out = await submit((text) => setBusy(text));
+      setOutcome(out);
+      setMessage(buildMessage(out.saved));
+    } catch {
+      setOutcome({ saved: null, error: "failed" });
+      setMessage(buildMessage(null));
+    } finally {
+      setBusy("");
+    }
+  }
+
   async function next() {
+    if (busy) return;
     const ok = await validateStep(index);
     if (!ok) return;
-    if (index === steps.length - 1) setMessage(buildMessage());
+    if (index === steps.length - 1) await finish();
     setIndex((i) => i + 1);
   }
-  function skip() {
-    if (index === steps.length - 1) setMessage(buildMessage());
+  async function skip() {
+    if (index === steps.length - 1) await finish();
     setIndex((i) => i + 1);
+  }
+
+  async function copyLink() {
+    if (!outcome?.link) return;
+    try {
+      await navigator.clipboard.writeText(outcome.link);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2500);
+    } catch {
+      /* העתקה לא נתמכת */
+    }
   }
 
   async function copy() {
@@ -114,15 +175,43 @@ export function FormShell({
             <span key={i} className={`h-0.5 flex-1 ${i <= index ? "bg-gold" : "bg-line"}`} />
           ))}
         </div>
+        {progress !== undefined && !isPreview && (
+          <div className="mt-5 rounded-sm bg-paper p-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="tabular text-sm font-medium">{t.progress(Math.round(progress * 100))}</p>
+            </div>
+            <div className="mt-2 h-1.5 w-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label={t.progress(Math.round(progress * 100))}>
+              <div className="h-full bg-gold transition-all" style={{ width: `${Math.round(progress * 100)}%` }} />
+            </div>
+            {progressNote && <p className="mt-2 text-sm text-muted">{progressNote}</p>}
+          </div>
+        )}
         <h3 ref={headingRef} tabIndex={-1} className="mt-6 text-xl font-semibold outline-none md:text-2xl">
           {current.title}
         </h3>
       </div>
 
       {!isPreview && <div className="grid gap-6">{steps[index].content}</div>}
+      <p className="sr-only" aria-live="polite">{busy}</p>
 
       {isPreview && (
         <div className="grid gap-5">
+          {outcome?.saved?.ref && (
+            <div className="rounded-sm border border-gold bg-paper p-5" role="status">
+              <p className="font-semibold">{t.savedTitle(outcome.saved.ref)}</p>
+              {outcome.link && (
+                <>
+                  <p className="mt-2 text-sm text-muted">{t.savedLead}</p>
+                  <p dir="ltr" className="mt-3 break-all rounded-sm bg-white p-3 text-sm">{outcome.link}</p>
+                  <button type="button" onClick={copyLink} className={btnClass("outline", "mt-3")}>
+                    {linkCopied ? t.linkCopied : t.copyLink}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+          {outcome?.error && <p className="rounded-sm border border-line bg-paper p-4 text-sm" role="status">{t.saveFailed}</p>}
+          <p className="font-medium">{t.lastStep}</p>
           <p className="text-muted">{t.previewLead}</p>
           <label className="sr-only" htmlFor="wa-message">{t.textareaLabel}</label>
           <textarea
@@ -162,17 +251,17 @@ export function FormShell({
       )}
 
       <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-line pt-6">
-        {index > 0 && (
+        {index > 0 && !busy && (
           <button type="button" onClick={() => setIndex((i) => i - 1)} className={btnClass("outline")}>
             {t.back}
           </button>
         )}
         {!isPreview && (
-          <button type="submit" className={btnClass("primary")}>
-            {t.next}
+          <button type="submit" disabled={!!busy} aria-busy={!!busy} className={btnClass("primary", busy ? "opacity-60" : "")}>
+            {busy || (index === steps.length - 1 && submit ? t.finish : t.next)}
           </button>
         )}
-        {!isPreview && steps[index].skippable && (
+        {!isPreview && !busy && steps[index].skippable && (
           <button type="button" onClick={skip} className="min-h-[52px] px-3 text-muted underline underline-offset-4 hover:text-ink">
             {t.skip}
           </button>

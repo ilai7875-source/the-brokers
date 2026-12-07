@@ -26,7 +26,7 @@ export const site = {
     deals: false,
     partners: false,
   },
-  lastLegalUpdate: "2026-12-03",
+  lastLegalUpdate: "2026-12-06",
 } as const;
 
 export type Locale = "he" | "en";
